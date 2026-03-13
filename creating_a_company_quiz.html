@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HubSpot: Creating a Company | Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #dff2f0;
+    --teal: #0d7377;
+    --teal-dark: #095e61;
+    --teal-light: #14a085;
+    --teal-pale: #c2e8e5;
+    --white: #ffffff;
+    --text: #1a2e2e;
+    --text-muted: #4a7070;
+    --border: #b8dbd8;
+    --correct: #1a9e3f;
+    --correct-bg: #d4f5de;
+    --incorrect: #c0392b;
+    --incorrect-bg: #fde8e6;
+    --reveal-bg: #e8f7f5;
+    --radius: 16px;
+    --card-radius: 20px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--teal);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 18px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 7vw, 58px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+
+  h1 span { color: var(--teal-light); }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.65;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  /* PROGRESS ROW */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--teal);
+  }
+
+  .progress-bar-wrap {
+    background: var(--teal-pale);
+    border-radius: 100px;
+    height: 5px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--white);
+    border-radius: var(--card-radius);
+    padding: 32px 28px 28px;
+    box-shadow: 0 2px 16px rgba(13,115,119,0.08);
+    animation: fadeUp 0.35s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal-light);
+    margin-bottom: 10px;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--white);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, transform 0.15s;
+    text-align: left;
+    width: 100%;
+  }
+
+  .option:hover:not(.locked) {
+    border-color: var(--teal);
+    background: var(--reveal-bg);
+    transform: translateX(3px);
+  }
+
+  .option.locked { cursor: default; }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+    transition: all 0.18s;
+  }
+
+  .option-text {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .option.selected-correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .option.selected-correct .option-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+
+  .option.selected-incorrect {
+    border-color: var(--incorrect);
+    background: var(--incorrect-bg);
+  }
+  .option.selected-incorrect .option-letter {
+    background: var(--incorrect);
+    border-color: var(--incorrect);
+    color: #fff;
+  }
+
+  .option.reveal-correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .option.reveal-correct .option-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.correct {
+    display: block;
+    background: var(--correct-bg);
+    color: #145c28;
+    border-left: 4px solid var(--correct);
+  }
+
+  .feedback.incorrect {
+    display: block;
+    background: var(--incorrect-bg);
+    color: #922b21;
+    border-left: 4px solid var(--incorrect);
+  }
+
+  .feedback strong {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    font-weight: 800;
+  }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    display: none;
+    margin-top: 20px;
+    width: 100%;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 15px 24px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.15s, box-shadow 0.18s;
+    letter-spacing: 0.02em;
+  }
+
+  .next-btn:hover {
+    background: var(--teal-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(13,115,119,0.25);
+  }
+
+  .next-btn.visible { display: block; }
+
+  /* SCORE SCREEN */
+  .score-screen { animation: fadeUp 0.4s ease forwards; }
+
+  .score-card {
+    background: var(--white);
+    border-radius: var(--card-radius);
+    padding: 40px 32px;
+    text-align: center;
+    box-shadow: 0 2px 16px rgba(13,115,119,0.08);
+    margin-bottom: 20px;
+  }
+
+  .score-ring {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    margin: 0 auto 24px;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-number {
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--teal);
+  }
+
+  .score-denom {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .score-grade {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+
+  .score-msg {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    line-height: 1.65;
+    max-width: 400px;
+    margin: 0 auto 28px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .stat-box {
+    flex: 1;
+    max-width: 120px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 16px 12px;
+  }
+
+  .stat-number {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--teal);
+  }
+
+  .stat-number.wrong { color: var(--incorrect); }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+
+  /* BREAKDOWN */
+  .breakdown-card {
+    background: var(--white);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(13,115,119,0.08);
+    margin-bottom: 20px;
+  }
+
+  .breakdown-header {
+    padding: 14px 24px;
+    background: var(--teal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .breakdown-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--bg);
+    font-size: 13px;
+  }
+
+  .breakdown-item:last-child { border-bottom: none; }
+
+  .bd-icon {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    margin-top: 1px;
+  }
+
+  .bd-icon.c { background: var(--correct-bg); color: var(--correct); }
+  .bd-icon.i { background: var(--incorrect-bg); color: var(--incorrect); }
+
+  .bd-q { font-weight: 700; color: var(--text); }
+  .bd-a { font-weight: 600; color: var(--text-muted); margin-top: 3px; }
+
+  .restart-btn {
+    width: 100%;
+    background: transparent;
+    border: 2px solid var(--teal);
+    color: var(--teal);
+    border-radius: var(--radius);
+    padding: 14px 24px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .restart-btn:hover {
+    background: var(--teal);
+    color: #fff;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header" id="quizHeader">
+    <div class="badge">Herohub Training</div>
+    <h1>Creating a<br><span>Company</span></h1>
+    <p class="subtitle">Test your knowledge of creating and configuring a Company record in HubSpot. 8 questions — let's see how ready you are.</p>
+  </div>
+
+  <div id="progressSection">
+    <div class="progress-row">
+      <span id="progressLabel">Question 1 of 8</span>
+      <span id="scoreLabel">Score: 0</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div id="quizArea"></div>
+  <div id="scoreScreen" class="hidden"></div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    category: "Question 1",
+    text: "When starting on a Contact record that has Companies (0) shown in the right panel, what does this indicate and why is it a problem?",
+    options: [
+      "It means the contact has no email address on file — you need to add one before creating a company",
+      "The contact is not yet associated with any Company record, meaning company-level reporting and deal attribution will be incomplete",
+      "It's normal for new contacts — HubSpot automatically links companies after 24 hours",
+      "It means the contact's lifecycle stage hasn't been set yet"
+    ],
+    correct: 1,
+    feedback: "Companies (0) means the contact is floating without a company association. This breaks company-level reporting, prevents deal-to-company attribution, and makes it harder to track the full account relationship. Creating and linking a company record is essential."
+  },
+  {
+    category: "Question 2",
+    text: "Where is the correct place in HubSpot to initiate creating a new Company record when you're starting from the Companies list view?",
+    options: [
+      "Click the '+ Add' button next to Companies on the Contact record's right panel",
+      "Navigate to Companies in the left sidebar, then use the pink/orange star button (Create company) in the top-right of the list",
+      "Go to Settings → Objects → Companies → New Company",
+      "Use the global '+' button in the top navigation bar and select 'Company'"
+    ],
+    correct: 1,
+    feedback: "From the Companies list view, the create button is the pink/orange star icon in the top-right corner of the list. This opens the Create Company slide-in panel. Both this path and the '+ Add' button on a contact record work, but the video shows navigating to the Companies list view first."
+  },
+  {
+    category: "Question 3",
+    text: "When filling in the Create Company form, what is the FIRST field you should enter and why is it the most important starting point?",
+    options: [
+      "Company name — because it's required and HubSpot won't let you proceed without it",
+      "Company owner — because assigning ownership immediately prevents orphaned records",
+      "Company domain name — because HubSpot uses it to auto-populate other fields and can detect duplicate companies",
+      "Phone number — because it's the primary way to reach the company"
+    ],
+    correct: 2,
+    feedback: "The Company domain name (e.g. lakeway-powersports.com) is the first and most important field. HubSpot uses the domain to auto-populate fields like company name, and critically, it uses it to detect if a company already exists — preventing duplicates. Always start with the domain."
+  },
+  {
+    category: "Question 4",
+    text: "After entering the domain name 'lakeway-powersports.com', the Company name field remains blank and does not auto-fill. What is the correct next step?",
+    options: [
+      "Close the panel and search for the company first to confirm it doesn't already exist",
+      "Wait 30 seconds — HubSpot's auto-enrichment takes time to populate the field",
+      "Manually type the company name (e.g. 'Lakeway Powersports') into the Company name field",
+      "Skip the company name — it's optional if the domain is filled in"
+    ],
+    correct: 2,
+    feedback: "When auto-fill doesn't populate the company name (which happens frequently), you simply type it in manually. Don't wait or skip it — the company name is essential for identification throughout HubSpot. Enter it exactly as the business is known."
+  },
+  {
+    category: "Question 5",
+    text: "The Create Company form includes a 'Verticals' field. In the video, two verticals are selected for Lakeway Powersports. Which combination is correct, and why does accurately filling this field matter?",
+    options: [
+      "'Auto' and 'Heavy Equipment' — because powersports is closest to automotive",
+      "'Powersports' and 'OPE' (Outdoor Power Equipment) — because the dealership sells both powersports and outdoor equipment brands",
+      "'Powersports' only — you should only select the primary vertical to keep data clean",
+      "'RV' and 'Powersports' — because dealerships in this space typically carry RV inventory too"
+    ],
+    correct: 1,
+    feedback: "Lakeway Powersports sells both powersports vehicles and outdoor power equipment, so both 'Powersports' and 'OPE' are selected. Accurate verticals are critical for segmentation, filtering, and reporting — especially in a multi-vertical business like a powersports dealership."
+  },
+  {
+    category: "Question 6",
+    text: "The 'Brands Sold' field is visible in the Create Company form. In the video, which brands are selected for Lakeway Powersports, and what is the operational purpose of filling this field?",
+    options: [
+      "Harley-Davidson and Indian — to reflect the premium brand focus of the dealership",
+      "Polaris and Kawasaki — to accurately represent the brands the dealership carries, enabling brand-based filtering and reporting",
+      "This field is left blank — brand data is tracked at the deal level, not the company level",
+      "Can-Am and Yamaha — the most common powersports brands in the region"
+    ],
+    correct: 1,
+    feedback: "The video shows Polaris and Kawasaki selected for Lakeway Powersports. Filling in Brands Sold enables your team to filter and segment companies by the brands they carry — critical for targeted outreach, product-specific reporting, and understanding account fit."
+  },
+  {
+    category: "Question 7",
+    text: "Before creating a company in HubSpot, the video shows a step where the user searches for the dealership online. What is the purpose of this step and when should you do it?",
+    options: [
+      "To find the company's social media links to paste into HubSpot's social fields",
+      "To verify the correct domain name, confirm the business details (phone, name), and avoid creating a record with wrong or mismatched information",
+      "To check if the business has any negative reviews before deciding whether to pursue them",
+      "This step is optional — if you already have the contact's business card, you have everything you need"
+    ],
+    correct: 1,
+    feedback: "Searching online (e.g. a quick Google/Yahoo search) before creating the record lets you confirm the exact domain name, verify the official business name, and cross-check phone numbers. This prevents mismatched or duplicate records — a clean CRM starts with accurate source data."
+  },
+  {
+    category: "Question 8",
+    text: "After clicking 'Create' to save the new Company record, what is the critical follow-up step that must happen for the company to be properly connected in HubSpot?",
+    options: [
+      "Go back to the contact record and manually associate the new company using the '+ Add' button in the Companies panel",
+      "Nothing — HubSpot automatically links the company to the contact and any related deals based on the domain name",
+      "Set the Company owner and lifecycle stage before leaving the company record",
+      "Add a note on the company record documenting when and why it was created"
+    ],
+    correct: 0,
+    feedback: "Creating the company record is only half the job. You must then go back to the Contact record and associate the new company via the '+ Add' button in the Companies panel. HubSpot does not automatically link them just because the domain matches — the association must be made manually."
+  }
+];
+
+let currentQ = 0, score = 0, answered = [];
+const letters = ['A','B','C','D'];
+
+function renderQuestion(idx) {
+  const q = questions[idx];
+  document.getElementById('progressLabel').textContent = `Question ${idx + 1} of ${questions.length}`;
+  document.getElementById('scoreLabel').textContent = `Score: ${score}`;
+  document.getElementById('progressFill').style.width = ((idx / questions.length) * 100) + '%';
+
+  document.getElementById('quizArea').innerHTML = `
+    <div class="question-card">
+      <div class="q-label">${q.category}</div>
+      <p class="q-text">${q.text}</p>
+      <div class="options">
+        ${q.options.map((opt, i) => `
+          <button class="option" onclick="selectAnswer(${i})">
+            <span class="option-letter">${letters[i]}</span>
+            <span class="option-text">${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+        ${idx < questions.length - 1 ? 'Next Question →' : 'See My Results →'}
+      </button>
+    </div>
+  `;
+}
+
+function selectAnswer(idx) {
+  const q = questions[currentQ];
+  const options = document.querySelectorAll('.option');
+  options.forEach(o => o.classList.add('locked'));
+
+  const isCorrect = idx === q.correct;
+  if (isCorrect) score++;
+  answered.push({ correct: isCorrect, correctText: q.options[q.correct], category: q.category });
+
+  options[idx].classList.add(isCorrect ? 'selected-correct' : 'selected-incorrect');
+  if (!isCorrect) options[q.correct].classList.add('reveal-correct');
+
+  const feedback = document.getElementById('feedback');
+  feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+  feedback.innerHTML = `<strong>${isCorrect ? '✓ Correct' : '✗ Incorrect'}</strong>${q.feedback}`;
+
+  document.getElementById('nextBtn').classList.add('visible');
+  document.getElementById('scoreLabel').textContent = `Score: ${score}`;
+}
+
+function nextQuestion() {
+  currentQ++;
+  currentQ < questions.length ? renderQuestion(currentQ) : showScore();
+}
+
+function showScore() {
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('quizArea').innerHTML = '';
+  document.getElementById('progressSection').style.display = 'none';
+  document.getElementById('quizHeader').style.display = 'none';
+
+  const pct = Math.round((score / questions.length) * 100);
+  const wrong = questions.length - score;
+  const circ = 2 * Math.PI * 58;
+  const offset = circ - (pct / 100) * circ;
+
+  let grade, msg;
+  if (pct >= 87) { grade = "Expert 🎉"; msg = "Outstanding. You have a strong grasp of the Company creation process — from domain-first entry to verticals, brands, and the critical step of associating the company back to the contact."; }
+  else if (pct >= 62) { grade = "Proficient 👍"; msg = "Good work. You understand the core process but should review the details around domain-first entry, the Verticals and Brands Sold fields, and the post-creation association step."; }
+  else { grade = "Needs Review 📖"; msg = "This process has important details worth revisiting. Focus on why domain comes first, how to fill company-specific fields accurately, and what must happen after clicking Create."; }
+
+  const screen = document.getElementById('scoreScreen');
+  screen.classList.remove('hidden');
+  screen.innerHTML = `
+    <div class="score-screen">
+      <div class="score-card">
+        <div class="score-ring">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="#dff2f0" stroke-width="10"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="#0d7377" stroke-width="10"
+              stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+              stroke-linecap="round" style="transition:stroke-dashoffset 1.2s ease 0.2s"/>
+          </svg>
+          <div class="score-ring-label">
+            <div class="score-number">${score}</div>
+            <div class="score-denom">of ${questions.length}</div>
+          </div>
+        </div>
+        <div class="score-grade">${grade}</div>
+        <p class="score-msg">${msg}</p>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-number">${score}</div><div class="stat-label">Correct</div></div>
+          <div class="stat-box"><div class="stat-number wrong">${wrong}</div><div class="stat-label">Incorrect</div></div>
+          <div class="stat-box"><div class="stat-number">${pct}%</div><div class="stat-label">Score</div></div>
+        </div>
+      </div>
+      <div class="breakdown-card">
+        <div class="breakdown-header">Question Breakdown</div>
+        ${answered.map((a, i) => `
+          <div class="breakdown-item">
+            <div class="bd-icon ${a.correct ? 'c' : 'i'}">${a.correct ? '✓' : '✗'}</div>
+            <div>
+              <div class="bd-q">${a.category}</div>
+              ${!a.correct ? `<div class="bd-a">Correct answer: ${a.correctText}</div>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <button class="restart-btn" onclick="restartQuiz()">↺ Try Again</button>
+    </div>
+  `;
+}
+
+function restartQuiz() {
+  currentQ = 0; score = 0; answered = [];
+  document.getElementById('scoreScreen').classList.add('hidden');
+  document.getElementById('progressSection').style.display = 'block';
+  document.getElementById('quizHeader').style.display = 'block';
+  renderQuestion(0);
+}
+
+renderQuestion(0);
+</script>
+</body>
+</html>
